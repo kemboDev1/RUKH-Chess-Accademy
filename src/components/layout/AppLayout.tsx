@@ -1,28 +1,24 @@
-import * as React from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
+import { useEffect } from "react";
 import { Header } from "@/components/layout/Header";
-import { DesktopSidebar } from "@/components/layout/Sidebar";
 import { Footer } from "@/components/layout/Footer";
+import { Snowfall } from "@/components/effects/Snowfall";
 
 export function AppLayout() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  }, [pathname]);
+
   return (
-    <div className="min-h-screen flex flex-col">
-      <DesktopSidebar />
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <Header />
-        <main className="flex-1 overflow-y-auto bg-bg">
-          <Outlet />
-        </main>
-        <Footer />
-      </div>
+    <div className="relative min-h-screen flex flex-col bg-bg text-text">
+      <Snowfall />
+      <Header />
+      <main className="relative z-10 flex-1">
+        <Outlet />
+      </main>
+      <Footer />
     </div>
   );
-}
-
-export function MainContent({ children }: { children: React.ReactNode }) {
-  return <div className="px-6 md:px-12">{children}</div>;
-}
-
-export function PageContainer({ children }: { children: React.ReactNode }) {
-  return <main className="min-h-[calc(100vh-rem)]">{children}</main>;
 }

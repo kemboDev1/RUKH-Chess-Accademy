@@ -1,44 +1,25 @@
-import { useTranslation } from "react-i18next";
-import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/Button";
-import { Crown } from "lucide-react";
+import { ArrowLeft, Crown } from "lucide-react";
+import { useT } from "@/lib/useT";
 
 export function NotFoundPage() {
-  const { t } = useTranslation();
-
+  const { t } = useT();
   return (
-    <section className="flex flex-col items-center justify-center min-h-[60vh] text-center px-6">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="inline-block p-4 rounded-full bg-accent-soft/10 mb-8"
+    <div className="flex min-h-[80vh] flex-col items-center justify-center px-4 text-center pt-20">
+      <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-gold/40 bg-gold/10 text-gold">
+        <Crown className="h-8 w-8" />
+      </div>
+      <div className="font-mono text-6xl font-bold gold-gradient-text">404</div>
+      <h1 className="mt-3 font-serif text-3xl font-bold text-text">
+        Sahifa topilmadi
+      </h1>
+      <Link
+        to="/"
+        className="mt-7 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#d4af37] to-[#c49620] px-6 py-3 text-sm font-semibold text-[#0b101b]"
       >
-        <Crown className="w-16 h-16 text-accent" />
-      </motion.div>
-      <motion.h1
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="text-6xl font-bold heading text-text mb-4"
-      >
-        404
-      </motion.h1>
-      <motion.p
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="text-lg text-text-muted mb-10"
-      >
-        {t("common.noResults")}
-      </motion.p>
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mt-4"
-      >
-        <Link to="/">
-          <Button>{t("common.home")}</Button>
-        </Link>
-      </motion.div>
-    </section>
+        <ArrowLeft className="h-4 w-4" />
+        {t.common.backHome}
+      </Link>
+    </div>
   );
 }

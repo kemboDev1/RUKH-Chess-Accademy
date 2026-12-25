@@ -1,93 +1,118 @@
-import * as React from "react";
-import { useAdminData } from "@/store/adminData";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Form";
-import { Card, CardTitle } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
-import { Trash2, Edit, Plus } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Plus, Trash2 } from "lucide-react";
+import { useAdminDataStore } from "@/store/adminData";
+import { useT } from "@/lib/useT";
+import { formatMoney } from "@/lib/translations";
 
 export function AdminCoursesPage() {
-  const { courses, addCourse, updateCourse, deleteCourse } = useAdminData();
-  const [editing, setEditing] = React.useState<string | null>(null);
-  const [form, setForm] = React.useState({ title: "", description: "", shortDescription: "", level: "beginner" as "beginner" | "intermediate" | "advanced" | "professional", ageGroup: "6+ years", duration: "8 weeks", price: "$120", lessons: 16, features: "", outcomes: "", published: true });
+  const { t, lang } = useT();
+  const { courses, addCourse, deleteCourse } = useAdminDataStore();
+  const [showForm, setShowForm] = useState(false);
+  const [title, setTitle] = useState("");
+  const [price, setPrice] = useState("850000");
+  const [duration, setDuration] = useState("3 oy");
+  const [schedule, setSchedule] = useState("Du / Cho / Ju • 17:00");
 
-  const resetForm = () => setForm({ title: "", description: "", shortDescription: "", level: "beginner", ageGroup: "6+ years", duration: "8 weeks", price: "$120", lessons: 16, features: "", outcomes: "", published: true });
-
-  const handleSave = () => {
-    const data = {
-      ...form,
-      features: form.features.split("\n").filter(Boolean),
-      outcomes: form.outcomes.split("\n").filter(Boolean),
-    };
-    if (editing) {
-      updateCourse(editing, data);
-      setEditing(null);
-    } else {
-      addCourse(data);
-    }
-    resetForm();
-  };
-
-  const startEdit = (c: typeof courses[0]) => {
-    setEditing(c.id);
-    setForm({
-      title: c.title,
-      description: c.description,
-      shortDescription: c.shortDescription,
-      level: c.level,
-      ageGroup: c.ageGroup,
-      duration: c.duration,
-      price: c.price,
-      lessons: c.lessons,
-      features: c.features.join("\n"),
-      outcomes: c.outcomes.join("\n"),
-      published: c.published,
+  const handleAdd = (e: FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    addCourse({
+      slug: title.toLowerCase().replace(/\s+/g, "-"),
+      title: { uz: title, ru: title, en: title },
+      description: {
+        uz: "Akademiyamizning maxsus tayyorlov kursi.",
+        ru: "Специальный учебный курс нашей академии.",
+        en: "A specialized training course at RUKH Academy.",
+      },
+      level: "intermediate",
+      duration,
+      schedule,
+      lessonsCount: 36,
+      priceMonthly: Number(price) || 800000,
+      spotsLeft: 8,
+      coachName: "GM Rustam Alimov",
+      topics: {
+        uz: ["Strategiya", "Taktika", "Endshpil"],
+        ru: ["Стратегия", "Тактика", "Эндшпиль"],
+        en: ["Strategy", "Tactics", "Endgames"],
+      },
     });
+    setTitle("");
+    setShowForm(false);
   };
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold heading text-text">Courses Management</h1>
-        <Button onClick={() => { resetForm(); setEditing(null); }}>
-          <Plus className="w-4 h-4 mr-2" /> New Course
-        </Button>
+    <div className="space-y-6">
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="font-serif text-3xl font-bold text-text">{t.admin.courses}</h1>
+        <button
+          type="button"
+          onClick={() => setShowForm((v) => !v)}
+          className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#d4af37] to-[#c49620] px-4 py-2 text-xs font-semibold text-[#0b101b] cursor-pointer"
+        >
+          <Plus className="h-4 w-4" />
+          {t.admin.addCourse}
+        </button>
       </div>
-      <Card className="p-6 mb-6">
-        <CardTitle className="mb-4">{editing ? "Edit Course" : "Add Course"}</CardTitle>
-        <div className="grid md:grid-cols-2 gap-4">
-          <Input placeholder="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-          <Input placeholder="Short description" value={form.shortDescription} onChange={(e) => setForm({ ...form, shortDescription: e.target.value })} />
-          <Input placeholder="Age group" value={form.ageGroup} onChange={(e) => setForm({ ...form, ageGroup: e.target.value })} />
-          <Input placeholder="Duration" value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} />
-          <Input placeholder="Price" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
-          <Input placeholder="Lessons" type="number" value={form.lessons} onChange={(e) => setForm({ ...form, lessons: Number(e.target.value) })} />
-        </div>
-        <textarea className="w-full mt-4 rounded-md border border-border bg-background px-3 py-2 text-sm" rows={3} placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-        <textarea className="w-full mt-4 rounded-md border border-border bg-background px-3 py-2 text-sm" rows={3} placeholder="Features (one per line)" value={form.features} onChange={(e) => setForm({ ...form, features: e.target.value })} />
-        <textarea className="w-full mt-4 rounded-md border border-border bg-background px-3 py-2 text-sm" rows={3} placeholder="Outcomes (one per line)" value={form.outcomes} onChange={(e) => setForm({ ...form, outcomes: e.target.value })} />
-        <div className="mt-4 flex gap-2">
-          <Button onClick={handleSave}>{editing ? "Update" : "Create"}</Button>
-          {editing && <Button variant="outline" onClick={() => { setEditing(null); resetForm(); }}>Cancel</Button>}
-        </div>
-      </Card>
-      <div className="space-y-3">
+
+      {showForm && (
+        <form onSubmit={handleAdd} className="grid gap-3 rounded-2xl border border-gold/40 bg-surface p-5 sm:grid-cols-2 lg:grid-cols-5">
+          <input
+            required
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder={t.admin.courseTitleUz}
+            className="rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text outline-none focus:border-gold"
+          />
+          <input
+            type="number"
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+            placeholder={t.admin.coursePrice}
+            className="rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text outline-none focus:border-gold"
+          />
+          <input
+            value={duration}
+            onChange={(e) => setDuration(e.target.value)}
+            placeholder={t.admin.courseDuration}
+            className="rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text outline-none focus:border-gold"
+          />
+          <input
+            value={schedule}
+            onChange={(e) => setSchedule(e.target.value)}
+            placeholder={t.admin.courseSchedule}
+            className="rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text outline-none focus:border-gold"
+          />
+          <button
+            type="submit"
+            className="rounded-xl bg-gold px-4 py-2.5 text-sm font-semibold text-[#0b101b] cursor-pointer"
+          >
+            {t.common.save}
+          </button>
+        </form>
+      )}
+
+      <div className="grid gap-4 md:grid-cols-2">
         {courses.map((c) => (
-          <Card key={c.id} className="p-4 flex items-center justify-between">
+          <div key={c.id} className="flex items-start justify-between gap-4 rounded-2xl border border-border/80 bg-surface p-5">
             <div>
-              <div className="font-semibold text-text">{c.title}</div>
-              <div className="text-xs text-text-muted">{c.level} · {c.duration} · {c.price}</div>
+              <span className="rounded-full bg-ice/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase text-ice">
+                {t.courses.filters[c.level]}
+              </span>
+              <h3 className="mt-2 font-serif text-xl font-bold text-text">{c.title[lang]}</h3>
+              <div className="mt-1 text-xs text-text-muted">{c.schedule} • {c.duration}</div>
+              <div className="mt-3 font-mono text-base font-bold text-gold">
+                {formatMoney(c.priceMonthly)} {t.common.uzs}
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Badge variant={c.published ? "success" : "default"}>{c.published ? "Published" : "Draft"}</Badge>
-              <Button variant="outline" size="sm" onClick={() => startEdit(c)}>
-                <Edit className="w-4 h-4" />
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => deleteCourse(c.id)}>
-                <Trash2 className="w-4 h-4" />
-              </Button>
-            </div>
-          </Card>
+            <button
+              type="button"
+              onClick={() => deleteCourse(c.id)}
+              className="rounded-lg border border-border p-2 text-text-subtle hover:border-red-500/50 hover:text-red-400 cursor-pointer"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </div>
         ))}
       </div>
     </div>

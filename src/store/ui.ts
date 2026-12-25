@@ -1,42 +1,53 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import type { Lang, Theme } from "@/types";
+import type { BoardTheme, Lang, Theme } from "@/types";
 
 interface UIState {
   theme: Theme;
   lang: Lang;
+  snowEnabled: boolean;
+  soundEnabled: boolean;
+  boardTheme: BoardTheme;
   sidebarOpen: boolean;
   setTheme: (theme: Theme) => void;
-  setLang: (lang: Lang) => void;
   toggleTheme: () => void;
+  setLang: (lang: Lang) => void;
+  toggleSnow: () => void;
+  setSnowEnabled: (enabled: boolean) => void;
+  toggleSound: () => void;
+  setBoardTheme: (theme: BoardTheme) => void;
   setSidebarOpen: (open: boolean) => void;
-  toggleSidebar: () => void;
 }
-
-const getInitialTheme = (): Theme => {
-  if (typeof window === "undefined") return "light";
-  const stored = (localStorage.getItem("rukhtheme") as Theme | null) ?? null;
-  if (stored) return stored;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-};
 
 export const useUIStore = create<UIState>()(
   persist(
     (set) => ({
-      theme: getInitialTheme(),
-      lang: "en",
+      theme: "dark",
+      lang: "uz",
+      snowEnabled: true,
+      soundEnabled: true,
+      boardTheme: "winter",
       sidebarOpen: false,
       setTheme: (theme) => set({ theme }),
-      setLang: (lang) => set({ lang }),
       toggleTheme: () =>
         set((state) => ({ theme: state.theme === "light" ? "dark" : "light" })),
-      setSidebarOpen: (open) => set({ sidebarOpen: open }),
-      toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
+      setLang: (lang) => set({ lang }),
+      toggleSnow: () => set((state) => ({ snowEnabled: !state.snowEnabled })),
+      setSnowEnabled: (snowEnabled) => set({ snowEnabled }),
+      toggleSound: () => set((state) => ({ soundEnabled: !state.soundEnabled })),
+      setBoardTheme: (boardTheme) => set({ boardTheme }),
+      setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
     }),
     {
       name: "rukhi-ui",
       storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({ theme: state.theme, lang: state.lang }),
+      partialize: (state) => ({
+        theme: state.theme,
+        lang: state.lang,
+        snowEnabled: state.snowEnabled,
+        soundEnabled: state.soundEnabled,
+        boardTheme: state.boardTheme,
+      }),
     }
   )
 );

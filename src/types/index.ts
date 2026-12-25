@@ -1,82 +1,102 @@
-export type Lang = "en" | "ru" | "uz";
+export type Lang = "uz" | "ru" | "en";
 export type Theme = "light" | "dark";
+export type BoardTheme = "winter" | "classic" | "emerald";
+export type CourseLevel = "beginner" | "intermediate" | "advanced" | "kids" | "private";
+export type EnrollmentStatus = "pending" | "approved" | "rejected";
 
-export interface ChessPiece {
-  type: "p" | "r" | "n" | "b" | "q" | "k";
-  color: "w" | "b";
+export interface LocalizedText {
+  uz: string;
+  ru: string;
+  en: string;
 }
 
-export interface GameStatus {
-  status: "playing" | "check" | "checkmate" | "stalemate" | "draw" | "gameover";
-  turn: "w" | "b";
-  message: string;
-}
-
-export interface MoveRecord {
-  white: string;
-  black: string;
-  moveNumber: number;
-}
-
-export interface Program {
+export interface CourseItem {
   id: string;
-  title: string;
   slug: string;
-  description: string;
-  shortDescription: string;
-  level: "beginner" | "intermediate" | "advanced" | "professional";
-  ageGroup: string;
+  title: LocalizedText;
+  description: LocalizedText;
+  level: CourseLevel;
   duration: string;
-  price: string;
-  lessons: number;
-  features: string[];
-  outcomes: string[];
-  icon: string;
-}
-
-export interface Coach {
-  id: string;
-  name: string;
-  title: string;
-  specialization: string;
-  experience: string;
-  bio: string;
-  specialties: string[];
-  image: string;
-  rating: number;
-  students: number;
-  social: {
-    twitter?: string;
-    linkedin?: string;
-    chess?: string;
+  schedule: string;
+  lessonsCount: number;
+  priceMonthly: number;
+  popular?: boolean;
+  spotsLeft: number;
+  coachName: string;
+  topics: {
+    uz: string[];
+    ru: string[];
+    en: string[];
   };
 }
 
-export interface Testimonial {
+export interface CoachItem {
   id: string;
   name: string;
-  role: string;
-  content: string;
+  title: string; // GM, IM, WGM, FM
   rating: number;
+  experienceYears: number;
   image: string;
+  languages: string[];
+  specialty: LocalizedText;
+  bio: LocalizedText;
+  studentsCount: number;
+  achievements: string[];
 }
 
-export interface Event {
+export interface StudentItem {
   id: string;
-  title: string;
+  name: string;
+  age: number;
+  phone: string;
+  rating: number;
+  level: CourseLevel;
+  courseTitle: string;
+  joinedAt: string;
+  status: "active" | "paused";
+}
+
+export interface EnrollmentItem {
+  id: string;
+  fullName: string;
+  age: number;
+  phone: string;
+  email: string;
+  courseId: string;
+  courseName: string;
+  level: CourseLevel;
+  preferredTime: "morning" | "afternoon" | "evening" | "weekend";
+  notes: string;
+  status: EnrollmentStatus;
+  createdAt: string;
+}
+
+export interface TournamentItem {
+  id: string;
+  title: LocalizedText;
   date: string;
-  location: string;
-  type: "tournament" | "workshop" | "event";
-  description: string;
+  timeControl: string;
+  prizePool: string;
+  participants: number;
+  maxParticipants: number;
+  status: "upcoming" | "ongoing" | "completed";
 }
 
-export interface Stat {
-  label: string;
-  value: string;
-  suffix?: string;
+export interface MessageItem {
+  id: string;
+  sender: string;
+  email: string;
+  phone: string;
+  subject: string;
+  body: string;
+  read: boolean;
+  createdAt: string;
 }
 
-export interface FormError {
-  field: string;
-  message: string;
+export interface TestimonialItem {
+  id: string;
+  author: string;
+  role: LocalizedText;
+  rating: string;
+  quote: LocalizedText;
 }

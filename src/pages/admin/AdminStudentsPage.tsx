@@ -1,55 +1,67 @@
-import * as React from "react";
-import { useAdminData } from "@/store/adminData";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Form";
-import { Card, CardTitle } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
-import { Trash2, Plus, Search } from "lucide-react";
+import { useState } from "react";
+import { Search, Trash2 } from "lucide-react";
+import { useAdminDataStore } from "@/store/adminData";
+import { useT } from "@/lib/useT";
 
 export function AdminStudentsPage() {
-  const { students, addStudent, updateStudent, deleteStudent } = useAdminData();
-  const [search, setSearch] = React.useState("");
-  const [form, setForm] = React.useState({ name: "", email: "", phone: "", enrolledCourse: "beginner", status: "active" as "active" | "inactive" });
-  const filtered = students.filter((s) => s.name.toLowerCase().includes(search.toLowerCase()));
+  const { t } = useT();
+  const { students, deleteStudent } = useAdminDataStore();
+  const [query, setQuery] = useState("");
 
-  const handleAdd = () => {
-    if (!form.name) return;
-    addStudent({ ...form, createdAt: new Date().toISOString().slice(0, 10) });
-    setForm({ name: "", email: "", phone: "", enrolledCourse: "beginner", status: "active" });
-  };
+  const filtered = students.filter(
+    (s) =>
+      s.name.toLowerCase().includes(query.toLowerCase()) ||
+      s.courseTitle.toLowerCase().includes(query.toLowerCase())
+  );
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold heading text-text mb-6">Students Management</h1>
-      <Card className="p-6 mb-6">
-        <CardTitle className="mb-4">Add Student</CardTitle>
-        <div className="grid md:grid-cols-4 gap-4">
-          <Input placeholder="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          <Input placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-          <Input placeholder="Phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-          <Button onClick={handleAdd}><Plus className="w-4 h-4 mr-2" /> Add</Button>
+    <div className="space-y-6">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <h1 className="font-serif text-3xl font-bold text-text">{t.admin.students}</h1>
+        <div className="relative w-full sm:w-64">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-subtle" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t.common.search}
+            className="w-full rounded-xl border border-border bg-surface py-2 pl-9 pr-3 text-sm text-text outline-none focus:border-gold"
+          />
         </div>
-      </Card>
-      <div className="mb-4 relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-        <Input className="pl-10" placeholder="Search students..." value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
-      <div className="space-y-3">
-        {filtered.map((s) => (
-          <Card key={s.id} className="p-4 flex items-center justify-between">
-            <div>
-              <div className="font-semibold text-text">{s.name}</div>
-              <div className="text-xs text-text-muted">{s.email} · {s.enrolledCourse}</div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge variant={s.status === "active" ? "success" : "default"}>{s.status}</Badge>
-              <Button variant="outline" size="sm" onClick={() => updateStudent(s.id, { status: s.status === "active" ? "inactive" : "active" })}>
-                Toggle
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => deleteStudent(s.id)}><Trash2 className="w-4 h-4" /></Button>
-            </div>
-          </Card>
-        ))}
+
+      <div className="overflow-x-auto rounded-2xl border border-border/80 bg-surface">
+        <table className="w-full min-w-[600px] text-left text-sm">
+          <thead className="border-b border-border/70 bg-surface-elevated text-xs uppercase text-text-subtle">
+            <tr>
+              <th className="px-5 py-3.5 font-semibold">{t.register.fullName}</th>
+              <th className="px-5 py-3.5 font-semibold">{t.coaches.rating}</th>
+              <th className="px-5 py-3.5 font-semibold">{t.admin.courses}</th>
+              <th className="px-5 py-3.5 font-semibold">{t.register.phone}</th>
+              <th className="px-5 py-3.5 text-right font-semibold"></th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border/50">
+            {filtered.map((st) => (
+              <tr key={st.id} className="hover:bg-surface-elevated/40 transition-colors">
+                <td className="px-5 py-3.5 font-semibold text-text">
+                  {st.name} <span className="ml-1 text-xs font-normal text-text-subtle">({st.age})</span>
+                </td>
+                <td className="px-5 py-3.5 font-mono text-gold font-semibold">{st.rating}</td>
+                <td className="px-5 py-3.5 text-text-muted">{st.courseTitle}</td>
+                <td className="px-5 py-3.5 font-mono text-xs text-text-muted">{st.phone}</td>
+                <td className="px-5 py-3.5 text-right">
+                  <button
+                    type="button"
+                    onClick={() => deleteStudent(st.id)}
+                    className="rounded-lg border border-border p-1.5 text-text-subtle hover:border-red-500/50 hover:text-red-400 cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );

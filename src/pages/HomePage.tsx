@@ -1,454 +1,577 @@
-import { useTranslation } from "react-i18next";
-import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { Play, Users, Clock, Sparkles, Check, MapPin } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import { Card, CardContent, CardTitle, CardDescription, CardFooter } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
-import { SectionHeading, SectionContainer } from "@/components/ui/SectionHeading";
-import { programs } from "@/data/programs";
-import { coaches } from "@/data/coaches";
-import { testimonials } from "@/data/content";
-import { events } from "@/data/content";
+import { motion } from "framer-motion";
+import {
+  ArrowRight,
+  Award,
+  Calendar,
+  ChevronRight,
+  Crown,
+  Play,
+  Shield,
+  Snowflake,
+  Sparkles,
+  Star,
+  Swords,
+  Trophy,
+  Users,
+} from "lucide-react";
+import { useT } from "@/lib/useT";
+import { useAdminDataStore } from "@/store/adminData";
+import { formatMoney } from "@/lib/translations";
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 26 },
+  visible: (i = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.65, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] as const },
+  }),
+};
+
+const PILLAR_ICONS = [Crown, Users, Trophy, Swords];
 
 export function HomePage() {
-  const { t } = useTranslation();
+  const { t, lang } = useT();
+  const { courses, coaches, tournaments, testimonials } = useAdminDataStore();
+  const featuredCourses = courses.slice(0, 3);
+  const featuredTournament = tournaments[0];
 
   return (
-    <section className="relative overflow-hidden">
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="inset-0 -z-10 bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(212,175,55,0.08),transparent_60%)]"
-      />
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1, duration: 0.8 }}
-        className="sticky top-0 z-20 bg-surface/80 backdrop-blur border-b border-border/50"
-      >
-        <div className="px-6 md:px-12 py-4 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2 font-bold heading text-xl tracking-tight">
-            <div className="w-7 h-7 rounded-lg bg-accent flex items-center justify-center text-accent-soft text-sm">
-              R
-            </div>
-            <span>RUKH</span>
-          </Link>
-          <div className="hidden md:flex items-center gap-6 text-sm">
-            <Link to="/courses" className="hover:text-accent transition-colors">
-              {t("common.courses")}
-            </Link>
-            <Link to="/coaches" className="hover:text-accent transition-colors">
-              {t("common.coaches")}
-            </Link>
-            <Link to="/chess-arena" className="hover:text-accent transition-colors">
-              {t("common.chess")}
-            </Link>
-          </div>
-          <div className="flex items-center gap-3">
-            <Button variant="outline" size="sm" asChild>
-              <Link to="/courses">{t("common.enroll")}</Link>
-            </Button>
-          </div>
-        </div>
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2, duration: 0.8 }}
-        className="relative px-6 md:px-12 pt-20 pb-24"
-      >
-        <div className="max-w-6xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div className="space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-accent-soft bg-accent-soft/10 px-3 py-1 text-xs font-medium text-accent">
-                <span className="relative flex h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
-                {t("home.intro.title") && "Premium chess education"}
-              </div>
-              <h1 className="text-5xl md:text-7xl font-bold heading tracking-tight leading-tight text-text">
-                {t("home.hero.headline")}
-              </h1>
-              <p className="text-lg md:text-xl text-text-muted leading-relaxed">
-                {t("home.hero.subheadline")}
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Button size="lg" asChild className="w-full sm:w-auto">
-                  <Link to="/courses">{t("home.hero.primaryCta")}</Link>
-                </Button>
-                <Button variant="outline" size="lg" asChild className="w-full sm:w-auto">
-                  <Link to="/chess-arena">{t("home.hero.secondaryCta")}</Link>
-                </Button>
-              </div>
-              <div className="mt-8 flex items-center gap-4 text-sm text-text-muted">
-                <div className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-accent" />
-                  <span>Free trial lesson</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Users className="w-4 h-4 text-text-subtle" />
-                  <span>500+ students worldwide</span>
-                </div>
-              </div>
-            </div>
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="relative w-full max-w-xs">
-                  <div className="absolute -inset-0.5 bg-accent rounded-2xl blur opacity-30 animate-[spin_8s_linear_infinite]" />
-                  <div className="relative rounded-2xl border border-border bg-card p-4 shadow-lg">
-                    <div className="grid grid-cols-3 gap-1 p-1 bg-surface rounded-xl">
-                      {[...Array(9)].map((_, i) => (
-                        <div
-                          key={i}
-                          className={`aspect-square ${i % 2 === 0 ? "bg-card" : "bg-accent/10"} rounded-md`}
-                        />
-                      ))}
-                    </div>
-                    <div className="mt-3 flex items-center justify-between text-xs text-text-muted">
-                      <span>Interactive board</span>
-                      <span className="text-accent">● Playing</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </motion.div>
-
-      <SectionContainer padding="lg">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="px-6 md:px-12"
-        >
-          <SectionHeading
-            title={t("home.intro.title")}
-            subtitle={t("home.intro.text")}
+    <div className="overflow-hidden">
+      {/* ================= HERO SECTION ================= */}
+      <section className="relative flex min-h-[100svh] items-center pt-20 pb-16 sm:pt-24">
+        {/* Background Image + Cinematic Overlay */}
+        <div className="absolute inset-0 -z-10">
+          <img
+            src="/images/hero-chess.jpg"
+            alt="RUKH Chess Academy Luxury Chessboard"
+            className="h-full w-full object-cover object-center scale-[1.02]"
           />
-        </motion.div>
-
-        <StatsSection />
-        <ProgramsSection />
-        <WhySection />
-        <CoachesSection />
-        <TestimonialsSection />
-        <EventsSection />
-        <ArenaSection />
-        <CtaSection />
-      </SectionContainer>
-    </section>
-  );
-}
-
-function StatsSection() {
-  const { t } = useTranslation();
-  const stats = [
-    { value: "500+", label: t("home.stats.students.label") },
-    { value: "12", label: t("home.stats.coaches.label") },
-    { value: "6", label: t("home.stats.programs.label") },
-    { value: "24", label: t("home.stats.tournaments.label") },
-  ];
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.4 }}
-      className="px-6 md:px-12 py-16"
-    >
-      <div className="max-w-6xl mx-auto">
-        <h2 className="text-2xl md:text-3xl font-bold heading text-text mb-8 text-center">
-          {t("home.stats.title")}
-        </h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          {stats.map((s) => (
-            <Card key={s.label} variant="elevated" className="p-6 text-center">
-              <div className="text-3xl font-bold text-text">{s.value}</div>
-              <div className="mt-2 text-sm text-text-muted">{s.label}</div>
-            </Card>
-          ))}
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
-function ProgramsSection() {
-  const { t } = useTranslation();
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.5 }}
-      className="px-6 md:px-12 py-16 border-y border-border"
-    >
-      <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-4">
-          <SectionHeading
-            title={t("home.programs.title")}
-            subtitle={t("home.programs.subtitle")}
-            titleClassName="text-2xl md:text-3xl text-left"
-            className="text-left"
+          <div
+            className="absolute inset-0"
+            style={{ background: "var(--hero-overlay)" }}
           />
-          <Button asChild size="sm">
-            <Link to="/courses">{t("home.programs.viewAll")}</Link>
-          </Button>
+          <div className="absolute inset-0 bg-gradient-to-r from-bg via-bg/75 to-transparent" />
         </div>
-        <div className="grid md:grid-cols-3 gap-6">
-          {programs.map((p) => (
-            <Card key={p.id} className="p-6 hover:shadow-lg transition-shadow group">
-              <div className="w-10 h-10 rounded-lg bg-accent-soft/10 flex items-center justify-center text-accent mb-4 group-hover:bg-accent group-hover:text-accent-soft transition-colors">
-                {p.icon}
-              </div>
-              <CardTitle className="mb-2">{p.title}</CardTitle>
-              <CardDescription>{p.shortDescription}</CardDescription>
-              <CardContent className="pt-4">
-                <div className="space-y-2 text-sm text-text-muted">
-                  <div className="flex items-center gap-2">
-                    <Badge variant="level">{p.level}</Badge>
+
+        <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+          {/* Left Copy */}
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            className="lg:col-span-7 space-y-6"
+          >
+            <motion.div
+              variants={fadeUp}
+              custom={0}
+              className="inline-flex items-center gap-2 rounded-full border border-ice/35 bg-ice/10 px-3.5 py-1.5 text-xs font-medium text-ice backdrop-blur-md"
+            >
+              <Snowflake className="h-3.5 w-3.5" />
+              <span>{t.seasonBadge}</span>
+            </motion.div>
+
+            <motion.h1
+              variants={fadeUp}
+              custom={1}
+              className="font-serif text-4xl font-bold leading-[1.08] tracking-tight text-text sm:text-6xl lg:text-7xl"
+            >
+              {t.hero.titleLine1}{" "}
+              <span className="gold-gradient-text italic">
+                {t.hero.titleHighlight}
+              </span>
+            </motion.h1>
+
+            <motion.p
+              variants={fadeUp}
+              custom={2}
+              className="max-w-xl text-base leading-relaxed text-text-muted sm:text-lg"
+            >
+              {t.hero.subtitle}
+            </motion.p>
+
+            <motion.div
+              variants={fadeUp}
+              custom={3}
+              className="flex flex-wrap items-center gap-3 pt-2"
+            >
+              <Link
+                to="/register"
+                className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#d4af37] via-[#e6c762] to-[#c0911f] px-7 py-3.5 text-sm font-semibold text-[#0b101b] shadow-lg shadow-gold/25 transition-all hover:brightness-110 active:scale-[0.98]"
+              >
+                {t.hero.primaryCta}
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+              <Link
+                to="/play"
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/75 px-7 py-3.5 text-sm font-semibold text-text backdrop-blur-md transition-all hover:border-gold/60 hover:bg-surface active:scale-[0.98]"
+              >
+                <Play className="h-4 w-4 fill-gold text-gold" />
+                {t.hero.secondaryCta}
+              </Link>
+            </motion.div>
+
+            {/* Stats Row */}
+            <motion.div
+              variants={fadeUp}
+              custom={4}
+              className="grid max-w-xl grid-cols-2 gap-4 pt-6 sm:grid-cols-4"
+            >
+              {[
+                { value: "740+", label: t.hero.statStudents },
+                { value: "12", label: t.hero.statCoaches },
+                { value: "94%", label: t.hero.statWinRate },
+                { value: "40+", label: t.hero.statTitles },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className="border-l-2 border-gold/50 pl-3"
+                >
+                  <div className="font-mono text-2xl font-bold text-text">
+                    {stat.value}
                   </div>
-                  <div className="flex items-center gap-1">
-                    <Clock className="w-3 h-3" /> <span>{p.duration}</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Users className="w-3 h-3" /> <span>{p.ageGroup}</span>
+                  <div className="text-[11px] font-medium text-text-muted">
+                    {stat.label}
                   </div>
                 </div>
-              </CardContent>
-              <CardFooter>
-                <Button variant="outline" size="sm" asChild className="w-full">
-                  <Link to="/courses">{t("common.learnMore")}</Link>
-                </Button>
-              </CardFooter>
-            </Card>
-          ))}
-        </div>
-      </div>
-    </motion.div>
-  );
-}
+              ))}
+            </motion.div>
+          </motion.div>
 
-function WhySection() {
-  const { t } = useTranslation();
-  const items = [
-    { title: t("home.why.items.0.title"), text: t("home.why.items.0.text"), icon: <Users className="w-5 h-5" /> },
-    { title: t("home.why.items.1.title"), text: t("home.why.items.1.text"), icon: <Clock className="w-5 h-5" /> },
-    { title: t("home.why.items.2.title"), text: t("home.why.items.2.text"), icon: <Check className="w-5 h-5" /> },
-    { title: t("home.why.items.3.title"), text: t("home.why.items.3.text"), icon: <Sparkles className="w-5 h-5" /> },
-  ];
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.6 }}
-      className="px-6 md:px-12 py-16"
-    >
-      <div className="max-w-6xl mx-auto">
-        <SectionHeading
-          title={t("home.why.title")}
-          subtitle={t("home.why.subtitle")}
-          titleClassName="text-2xl md:text-3xl"
-        />
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
-          {items.map((item, i) => (
-            <Card key={i} className="p-6">
-              <div className="w-10 h-10 rounded-lg bg-accent-soft/10 flex items-center justify-center text-accent mb-4">
-                {item.icon}
+          {/* Right Floating Interactive Preview Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 30, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.8, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="hidden lg:col-span-5 lg:block"
+          >
+            <Link
+              to="/play"
+              className="group block rounded-3xl glass-card p-5 transition-all duration-500 hover:-translate-y-1.5 hover:border-gold/45 chess-glow"
+            >
+              <div className="mb-4 flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-500">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  {t.hero.cardLabel}
+                </span>
+                <Sparkles className="h-4 w-4 text-gold" />
               </div>
-              <CardTitle className="mb-2">{item.title}</CardTitle>
-              <CardDescription>{item.text}</CardDescription>
-            </Card>
-          ))}
-        </div>
-      </div>
-    </motion.div>
-  );
-}
 
-function CoachesSection() {
-  const { t } = useTranslation();
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.7 }}
-      className="px-6 md:px-12 py-16 border-y border-border"
-    >
-      <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-4">
-          <SectionHeading
-            title={t("home.coaches.title")}
-            subtitle={t("home.coaches.subtitle")}
-            titleClassName="text-2xl md:text-3xl text-left"
-            className="text-left"
-          />
-          <Button asChild size="sm">
-            <Link to="/coaches">{t("home.coaches.viewAll")}</Link>
-          </Button>
-        </div>
-        <div className="grid md:grid-cols-4 gap-6">
-          {coaches.slice(0, 4).map((c) => (
-            <Card key={c.id} className="p-5 group">
-              <div className="relative">
-                <img
-                  src={c.image}
-                  alt={c.name}
-                  className="w-full h-40 object-cover rounded-xl bg-surface"
-                />
+              {/* Stylized Miniature Winter Chessboard */}
+              <div className="mx-auto aspect-square w-full max-w-[300px] overflow-hidden rounded-2xl border border-gold/30 p-1.5 bg-surface-elevated">
+                <div className="grid h-full w-full grid-cols-8 grid-rows-8 overflow-hidden rounded-xl">
+                  {Array.from({ length: 64 }).map((_, idx) => {
+                    const row = Math.floor(idx / 8);
+                    const col = idx % 8;
+                    const isDark = (row + col) % 2 === 1;
+                    const pieceMap: Record<number, string> = {
+                      4: "♚", 11: "♟", 12: "♟", 19: "♞",
+                      28: "♕", 35: "♗", 44: "♘", 52: "♙", 60: "♔",
+                    };
+                    const piece = pieceMap[idx];
+                    const isWhitePiece = piece && "♔♕♗♘♙".includes(piece);
+                    return (
+                      <div
+                        key={idx}
+                        className={`flex items-center justify-center text-lg sm:text-xl select-none transition-colors ${
+                          isDark
+                            ? "bg-[#22324d] dark:bg-[#1e2d47]"
+                            : "bg-[#d8e3f2] dark:bg-[#b8c7dc]"
+                        }`}
+                      >
+                        {piece && (
+                          <span
+                            className={`drop-shadow-sm transition-transform duration-300 group-hover:scale-110 ${
+                              isWhitePiece ? "text-amber-50 drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]" : "text-[#0b101b]"
+                            }`}
+                          >
+                            {piece}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
-              <div className="mt-4">
-                <CardTitle className="text-base mb-1">{c.name}</CardTitle>
-                <div className="text-xs text-accent font-medium mb-1">{c.title}</div>
-                <div className="text-xs text-text-muted">{c.specialization}</div>
-              </div>
-              <CardFooter>
-                <Button variant="ghost" size="sm" asChild className="w-full">
-                  <Link to="/coaches">{t("home.coaches.viewProfile")}</Link>
-                </Button>
-              </CardFooter>
-            </Card>
-          ))}
-        </div>
-      </div>
-    </motion.div>
-  );
-}
 
-function TestimonialsSection() {
-  const { t } = useTranslation();
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.8 }}
-      className="px-6 md:px-12 py-16"
-    >
-      <div className="max-w-6xl mx-auto">
-        <SectionHeading
-          title={t("home.testimonials.title")}
-          subtitle={t("home.testimonials.subtitle")}
-          titleClassName="text-2xl md:text-3xl"
-        />
-        <div className="grid md:grid-cols-3 gap-6 mt-12">
-          {testimonials.map((tItem) => (
-            <Card key={tItem.id} className="p-8 relative">
-              <div className="text-accent/30 text-6xl leading-none -mt-2">“</div>
-              <CardDescription className="mt-6 text-base leading-relaxed">
-                {tItem.content}
-              </CardDescription>
-              <div className="mt-8 flex items-center gap-4">
-                <img src={tItem.image} alt={tItem.name} className="w-10 h-10 rounded-full object-cover" />
+              <div className="mt-5 flex items-center justify-between">
                 <div>
-                  <div className="text-sm font-semibold text-text">{tItem.name}</div>
-                  <div className="text-xs text-text-muted">{tItem.role}</div>
+                  <h3 className="font-serif text-lg font-semibold text-text">
+                    {t.hero.cardTitle}
+                  </h3>
+                  <p className="text-xs text-text-muted">{t.hero.cardDesc}</p>
                 </div>
-                <div className="ml-auto flex items-center gap-1 text-yellow-400">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <span key={star} className="text-xs">
-                      {star <= tItem.rating ? "★" : "☆"}
-                    </span>
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold/15 text-gold transition-transform duration-300 group-hover:translate-x-1">
+                  <ArrowRight className="h-4 w-4" />
+                </div>
+              </div>
+            </Link>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ================= PILLARS ================= */}
+      <section className="relative py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            className="mb-14 text-center"
+          >
+            <motion.span
+              variants={fadeUp}
+              className="text-xs font-semibold uppercase tracking-[0.24em] text-gold"
+            >
+              {t.home.pillarsTag}
+            </motion.span>
+            <motion.h2
+              variants={fadeUp}
+              custom={1}
+              className="mt-3 font-serif text-3xl font-bold text-text sm:text-5xl"
+            >
+              {t.home.pillarsTitle}
+            </motion.h2>
+          </motion.div>
+
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {t.home.pillars.map((pillar, i) => {
+              const Icon = PILLAR_ICONS[i] ?? Shield;
+              return (
+                <motion.div
+                  key={pillar.title}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{ once: true, amount: 0.2 }}
+                  variants={fadeUp}
+                  custom={i}
+                  className="group rounded-2xl border border-border/80 bg-surface/70 p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-gold/50 hover:shadow-xl"
+                >
+                  <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-gold/30 bg-gold/10 text-gold transition-transform duration-300 group-hover:scale-110">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="font-serif text-xl font-semibold text-text">
+                    {pillar.title}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-text-muted">
+                    {pillar.desc}
+                  </p>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ================= FEATURED PROGRAMS ================= */}
+      <section className="relative py-20 sm:py-24 bg-surface/40 border-y border-border/50">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-12 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <span className="text-xs font-semibold uppercase tracking-[0.24em] text-gold">
+                {t.home.programsTag}
+              </span>
+              <h2 className="mt-2 font-serif text-3xl font-bold text-text sm:text-5xl">
+                {t.home.programsTitle}
+              </h2>
+              <p className="mt-3 max-w-xl text-sm text-text-muted sm:text-base">
+                {t.home.programsDesc}
+              </p>
+            </div>
+            <Link
+              to="/courses"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold hover:underline shrink-0"
+            >
+              {t.common.viewAll}
+              <ChevronRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {featuredCourses.map((course, idx) => (
+              <motion.div
+                key={course.id}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.2 }}
+                variants={fadeUp}
+                custom={idx}
+                className="group relative flex flex-col rounded-3xl border border-border/80 bg-surface p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-gold/50 hover:shadow-2xl"
+              >
+                {course.popular && (
+                  <span className="absolute right-5 top-5 rounded-full border border-gold/40 bg-gold/15 px-3 py-1 text-[11px] font-semibold text-gold">
+                    {t.common.popular}
+                  </span>
+                )}
+                <span className="mb-4 inline-flex w-fit rounded-full bg-surface-elevated px-3 py-1 text-xs font-medium uppercase tracking-wider text-ice">
+                  {t.courses.filters[course.level]}
+                </span>
+                <h3 className="font-serif text-2xl font-bold text-text">
+                  {course.title[lang]}
+                </h3>
+                <p className="mt-2.5 flex-1 text-sm leading-relaxed text-text-muted">
+                  {course.description[lang]}
+                </p>
+
+                <div className="my-6 grid grid-cols-2 gap-3 rounded-2xl border border-border/60 bg-surface-elevated/70 p-3.5 text-xs">
+                  <div>
+                    <span className="block text-text-subtle">{t.courses.duration}</span>
+                    <span className="font-semibold text-text">{course.duration}</span>
+                  </div>
+                  <div>
+                    <span className="block text-text-subtle">{t.courses.coach}</span>
+                    <span className="font-semibold text-text truncate block">{course.coachName}</span>
+                  </div>
+                </div>
+
+                <div className="flex items-end justify-between border-t border-border/60 pt-5">
+                  <div>
+                    <div className="font-mono text-xl font-bold text-text">
+                      {formatMoney(course.priceMonthly)}{" "}
+                      <span className="text-xs font-sans font-normal text-text-muted">
+                        {t.common.uzs}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-text-subtle">
+                      {course.spotsLeft} {t.common.spotsLeft}
+                    </div>
+                  </div>
+                  <Link
+                    to={`/register?course=${course.id}`}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-text px-4 py-2 text-xs font-semibold text-bg transition-all hover:bg-gold hover:text-[#0b101b]"
+                  >
+                    {t.common.enrollNow}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ================= WINTER CUP BANNER ================= */}
+      {featuredTournament && (
+        <section className="py-20 sm:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.2 }}
+              variants={fadeUp}
+              className="relative overflow-hidden rounded-[2rem] border border-ice/25 bg-surface shadow-2xl"
+            >
+              <div className="grid lg:grid-cols-12">
+                <div className="relative min-h-[260px] lg:col-span-6">
+                  <img
+                    src="/images/academy-hall.jpg"
+                    alt="RUKH Chess Academy Hall in Winter"
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-bg/80 via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-surface" />
+                </div>
+
+                <div className="flex flex-col justify-center p-8 sm:p-12 lg:col-span-6 space-y-6">
+                  <div className="inline-flex w-fit items-center gap-2 rounded-full border border-ice/35 bg-ice/10 px-3.5 py-1 text-xs font-semibold text-ice">
+                    <Snowflake className="h-3.5 w-3.5" />
+                    {t.home.winterTag}
+                  </div>
+                  <h2 className="font-serif text-3xl font-bold text-text sm:text-4xl">
+                    {featuredTournament.title[lang]}
+                  </h2>
+                  <p className="text-sm leading-relaxed text-text-muted sm:text-base">
+                    {t.home.winterDesc}
+                  </p>
+
+                  <div className="grid grid-cols-3 gap-4 border-y border-border/70 py-4">
+                    <div>
+                      <div className="flex items-center gap-1 text-[11px] uppercase tracking-wider text-text-subtle">
+                        <Calendar className="h-3 w-3 text-gold" />
+                        {t.home.winterDateLabel}
+                      </div>
+                      <div className="mt-1 font-mono text-sm font-semibold text-text">
+                        {featuredTournament.date}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-1 text-[11px] uppercase tracking-wider text-text-subtle">
+                        <Award className="h-3 w-3 text-gold" />
+                        {t.home.winterPrizeLabel}
+                      </div>
+                      <div className="mt-1 font-mono text-sm font-semibold text-gold">
+                        {featuredTournament.prizePool}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[11px] uppercase tracking-wider text-text-subtle">
+                        {t.home.winterSpotsLabel}
+                      </div>
+                      <div className="mt-1 font-mono text-sm font-semibold text-text">
+                        {featuredTournament.participants}/{featuredTournament.maxParticipants}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-3">
+                    <Link
+                      to="/register"
+                      className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#d4af37] to-[#c49620] px-6 py-3 text-sm font-semibold text-[#0b101b] shadow-md transition-all hover:brightness-110"
+                    >
+                      {t.common.enrollNow}
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      to="/play"
+                      className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-semibold text-text hover:border-gold/50 transition-colors"
+                    >
+                      {t.home.ctaPlay}
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+      )}
+
+      {/* ================= COACHES PREVIEW ================= */}
+      <section className="py-20 sm:py-24 bg-surface/40 border-y border-border/50">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-12 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <span className="text-xs font-semibold uppercase tracking-[0.24em] text-gold">
+                {t.home.coachesTag}
+              </span>
+              <h2 className="mt-2 font-serif text-3xl font-bold text-text sm:text-5xl">
+                {t.home.coachesTitle}
+              </h2>
+              <p className="mt-3 max-w-xl text-sm text-text-muted sm:text-base">
+                {t.home.coachesDesc}
+              </p>
+            </div>
+            <Link
+              to="/coaches"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold hover:underline shrink-0"
+            >
+              {t.common.viewAll}
+              <ChevronRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-3">
+            {coaches.slice(0, 3).map((coach, idx) => (
+              <motion.div
+                key={coach.id}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.2 }}
+                variants={fadeUp}
+                custom={idx}
+                className="group overflow-hidden rounded-3xl border border-border/80 bg-surface transition-all duration-300 hover:-translate-y-1 hover:border-gold/50 hover:shadow-2xl"
+              >
+                <div className="relative aspect-[4/5] overflow-hidden bg-surface-elevated">
+                  <img
+                    src={coach.image}
+                    alt={coach.name}
+                    className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-bg via-transparent to-transparent opacity-80" />
+                  <div className="absolute left-4 top-4 rounded-full border border-gold/50 bg-[#0b101b]/75 px-3 py-1 font-mono text-xs font-semibold text-gold backdrop-blur-md">
+                    {coach.title} • {coach.rating}
+                  </div>
+                  <div className="absolute inset-x-5 bottom-5">
+                    <h3 className="font-serif text-2xl font-bold text-white">
+                      {coach.name}
+                    </h3>
+                    <p className="text-xs font-medium text-amber-200">
+                      {coach.specialty[lang]}
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ================= TESTIMONIALS ================= */}
+      <section className="py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-12 text-center">
+            <span className="text-xs font-semibold uppercase tracking-[0.24em] text-gold">
+              {t.home.testimonialsTag}
+            </span>
+            <h2 className="mt-2 font-serif text-3xl font-bold text-text sm:text-5xl">
+              {t.home.testimonialsTitle}
+            </h2>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-3">
+            {testimonials.map((item, idx) => (
+              <motion.div
+                key={item.id}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.2 }}
+                variants={fadeUp}
+                custom={idx}
+                className="flex flex-col rounded-3xl border border-border/80 bg-surface/80 p-7 backdrop-blur-sm"
+              >
+                <div className="mb-4 flex items-center gap-1 text-gold">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star key={i} className="h-4 w-4 fill-gold" />
                   ))}
                 </div>
-              </div>
-            </Card>
-          ))}
+                <p className="flex-1 text-sm leading-relaxed text-text-muted italic">
+                  “{item.quote[lang]}”
+                </p>
+                <div className="mt-6 border-t border-border/60 pt-4">
+                  <div className="font-serif text-base font-semibold text-text">
+                    {item.author}
+                  </div>
+                  <div className="text-xs text-text-subtle">
+                    {item.role[lang]}
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
         </div>
-      </div>
-    </motion.div>
-  );
-}
+      </section>
 
-function EventsSection() {
-  const { t } = useTranslation();
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.9 }}
-      className="px-6 md:px-12 py-16 border-y border-border"
-    >
-      <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-4">
-          <SectionHeading
-            title={t("home.events.title")}
-            subtitle={t("home.events.subtitle")}
-            titleClassName="text-2xl md:text-3xl text-left"
-            className="text-left"
-          />
+      {/* ================= FINAL CTA ================= */}
+      <section className="pb-24 pt-6">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-[2rem] border border-gold/30 bg-gradient-to-br from-surface-elevated via-surface to-bg p-10 text-center sm:p-16 chess-glow">
+            <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-gold/15 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-16 -left-16 h-56 w-56 rounded-full bg-ice/15 blur-3xl" />
+            <span className="relative text-xs font-semibold uppercase tracking-[0.24em] text-gold">
+              {t.home.ctaTag}
+            </span>
+            <h2 className="relative mt-3 font-serif text-3xl font-bold text-text sm:text-5xl">
+              {t.home.ctaTitle}
+            </h2>
+            <p className="relative mx-auto mt-4 max-w-xl text-sm text-text-muted sm:text-base">
+              {t.home.ctaDesc}
+            </p>
+            <div className="relative mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/register"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#d4af37] to-[#c49620] px-8 py-3.5 text-sm font-semibold text-[#0b101b] shadow-lg shadow-gold/25 hover:brightness-110 transition-all"
+              >
+                {t.home.ctaBtn}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/play"
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-8 py-3.5 text-sm font-semibold text-text hover:border-gold/60 transition-all"
+              >
+                <Play className="h-4 w-4 fill-gold text-gold" />
+                {t.home.ctaPlay}
+              </Link>
+            </div>
+          </div>
         </div>
-        <div className="grid md:grid-cols-3 gap-6">
-          {events.map((e) => (
-            <Card key={e.id} className="p-6">
-              <Badge variant="level" className="mb-4">
-                {e.type}
-              </Badge>
-              <CardTitle className="mb-2">{e.title}</CardTitle>
-              <CardDescription className="mb-4">{e.description}</CardDescription>
-              <div className="flex items-center gap-2 text-sm text-text-muted">
-                <Clock className="w-3 h-3" />
-                <span>{e.date}</span>
-              </div>
-              <div className="mt-2 text-sm text-text-muted">
-                <MapPin className="w-3 h-3 mr-1" /> {e.location}
-              </div>
-            </Card>
-          ))}
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
-function ArenaSection() {
-  const { t } = useTranslation();
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 1 }}
-      className="px-6 md:px-12 py-16"
-    >
-      <div className="max-w-2xl mx-auto">
-        <SectionHeading
-          title={t("home.arena.title")}
-          subtitle={t("home.arena.subtitle")}
-          titleClassName="text-2xl md:text-3xl"
-        />
-        <div className="mt-12">
-          <Button size="lg" asChild className="w-full">
-            <Link to="/chess-arena">
-              <Play className="w-5 h-5 mr-2" /> {t("home.arena.play")}
-            </Link>
-          </Button>
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
-function CtaSection() {
-  const { t } = useTranslation();
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 1.1 }}
-      className="px-6 md:px-12 py-20"
-    >
-      <div className="max-w-3xl mx-auto">
-        <div className="rounded-2xl border border-accent bg-accent/90 p-10 md:p-16 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold heading text-accent-soft mb-4">
-            {t("home.cta.title")}
-          </h2>
-          <p className="text-lg text-text mb-8 max-w-xl mx-auto">
-            {t("home.cta.text")}
-          </p>
-          <Button size="lg" asChild className="w-full sm:w-auto">
-            <Link to="/courses">{t("home.cta.button")}</Link>
-          </Button>
-        </div>
-      </div>
-    </motion.div>
+      </section>
+    </div>
   );
 }

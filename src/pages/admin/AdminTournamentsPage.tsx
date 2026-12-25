@@ -1,60 +1,101 @@
-import * as React from "react";
-import { useAdminData } from "@/store/adminData";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Form";
-import { Card, CardTitle } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
-import { Trash2, Plus, Edit } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Calendar, Plus, Trash2, Trophy } from "lucide-react";
+import { useAdminDataStore } from "@/store/adminData";
+import { useT } from "@/lib/useT";
 
 export function AdminTournamentsPage() {
-  const { tournaments, addTournament, updateTournament, deleteTournament } = useAdminData();
-  const [editing, setEditing] = React.useState<string | null>(null);
-  const [form, setForm] = React.useState({ title: "", date: "", location: "", type: "tournament" as "tournament" | "workshop" | "event", description: "", published: true });
-  const resetForm = () => setForm({ title: "", date: "", location: "", type: "tournament", description: "", published: true });
-  const handleSave = () => {
-    if (editing) { updateTournament(editing, form); setEditing(null); }
-    else addTournament(form);
-    resetForm();
+  const { t, lang } = useT();
+  const { tournaments, addTournament, deleteTournament } = useAdminDataStore();
+  const [showForm, setShowForm] = useState(false);
+  const [title, setTitle] = useState("");
+  const [date, setDate] = useState("2027-02-14");
+  const [prizePool, setPrizePool] = useState("15 000 000 UZS");
+
+  const handleAdd = (e: FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    addTournament({
+      title: { uz: title, ru: title, en: title },
+      date,
+      timeControl: "10+5 Rapid",
+      prizePool,
+      participants: 0,
+      maxParticipants: 64,
+      status: "upcoming",
+    });
+    setTitle("");
+    setShowForm(false);
   };
-  const startEdit = (t: typeof tournaments[0]) => { setEditing(t.id); setForm({ title: t.title, date: t.date, location: t.location, type: t.type, description: t.description, published: t.published }); };
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold heading text-text">Tournaments & Events</h1>
-        <Button onClick={() => { resetForm(); setEditing(null); }}><Plus className="w-4 h-4 mr-2" /> New Event</Button>
+    <div className="space-y-6">
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="font-serif text-3xl font-bold text-text">{t.admin.tournaments}</h1>
+        <button
+          type="button"
+          onClick={() => setShowForm((v) => !v)}
+          className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#d4af37] to-[#c49620] px-4 py-2 text-xs font-semibold text-[#0b101b] cursor-pointer"
+        >
+          <Plus className="h-4 w-4" />
+          {t.admin.addTournament}
+        </button>
       </div>
-      <Card className="p-6 mb-6">
-        <CardTitle className="mb-4">{editing ? "Edit Event" : "Add Event"}</CardTitle>
-        <div className="grid md:grid-cols-2 gap-4">
-          <Input placeholder="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-          <Input placeholder="Date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
-          <Input placeholder="Location" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
-          <select className="rounded-md border border-border bg-background px-3 py-2 text-sm" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value as any })}>
-            <option value="tournament">Tournament</option>
-            <option value="workshop">Workshop</option>
-            <option value="event">Event</option>
-          </select>
-        </div>
-        <textarea className="w-full mt-4 rounded-md border border-border bg-background px-3 py-2 text-sm" rows={3} placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-        <div className="mt-4 flex gap-2">
-          <Button onClick={handleSave}>{editing ? "Update" : "Create"}</Button>
-          {editing && <Button variant="outline" onClick={() => { setEditing(null); resetForm(); }}>Cancel</Button>}
-        </div>
-      </Card>
-      <div className="space-y-3">
-        {tournaments.map((t) => (
-          <Card key={t.id} className="p-4 flex items-center justify-between">
-            <div>
-              <div className="font-semibold text-text">{t.title}</div>
-              <div className="text-xs text-text-muted">{t.date} · {t.location}</div>
+
+      {showForm && (
+        <form onSubmit={handleAdd} className="grid gap-3 rounded-2xl border border-gold/40 bg-surface p-5 sm:grid-cols-4">
+          <input
+            required
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder={t.admin.tournamentTitleUz}
+            className="rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text outline-none focus:border-gold"
+          />
+          <input
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            className="rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text outline-none focus:border-gold"
+          />
+          <input
+            value={prizePool}
+            onChange={(e) => setPrizePool(e.target.value)}
+            placeholder={t.admin.tournamentPrize}
+            className="rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text outline-none focus:border-gold"
+          />
+          <button
+            type="submit"
+            className="rounded-xl bg-gold px-4 py-2.5 text-sm font-semibold text-[#0b101b] cursor-pointer"
+          >
+            {t.common.save}
+          </button>
+        </form>
+      )}
+
+      <div className="grid gap-4 md:grid-cols-2">
+        {tournaments.map((tr) => (
+          <div key={tr.id} className="flex items-start justify-between gap-4 rounded-2xl border border-border/80 bg-surface p-5">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2">
+                <Trophy className="h-4 w-4 text-gold" />
+                <span className="font-mono text-xs uppercase text-ice">{tr.timeControl}</span>
+              </div>
+              <h3 className="font-serif text-xl font-bold text-text">{tr.title[lang]}</h3>
+              <div className="flex items-center gap-3 text-xs text-text-muted">
+                <span className="inline-flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> {tr.date}</span>
+                <span className="font-mono font-semibold text-gold">{tr.prizePool}</span>
+              </div>
+              <div className="text-xs text-text-subtle">
+                {tr.participants}/{tr.maxParticipants} • {tr.status}
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Badge variant={t.published ? "success" : "default"}>{t.published ? "Published" : "Draft"}</Badge>
-              <Button variant="outline" size="sm" onClick={() => startEdit(t)}><Edit className="w-4 h-4" /></Button>
-              <Button variant="outline" size="sm" onClick={() => deleteTournament(t.id)}><Trash2 className="w-4 h-4" /></Button>
-            </div>
-          </Card>
+            <button
+              type="button"
+              onClick={() => deleteTournament(tr.id)}
+              className="rounded-lg border border-border p-2 text-text-subtle hover:border-red-500/50 hover:text-red-400 cursor-pointer"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </div>
         ))}
       </div>
     </div>

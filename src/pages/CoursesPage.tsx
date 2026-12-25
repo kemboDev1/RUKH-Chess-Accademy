@@ -1,155 +1,221 @@
-import * as React from "react";
-import { useTranslation } from "react-i18next";
-import { motion } from "framer-motion";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Clock, Users, BookOpen, Medal } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import { Card, CardTitle, CardDescription, CardContent } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
-import { SectionHeading, SectionContainer } from "@/components/ui/SectionHeading";
-import { EmptyState } from "@/components/ui/Skeleton";
-import { programs } from "@/data/programs";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowRight, BookOpen, Calendar, Check, Clock, User, X } from "lucide-react";
+import { useT } from "@/lib/useT";
+import { useAdminDataStore } from "@/store/adminData";
+import { formatMoney } from "@/lib/translations";
+import type { CourseItem, CourseLevel } from "@/types";
 
-type Level = "all" | "beginner" | "intermediate" | "advanced" | "professional";
-
-const LEVELS: { id: Level; label: string }[] = [
-  { id: "all", label: "courses.filterAll" },
-  { id: "beginner", label: "courses.filterBeginner" },
-  { id: "intermediate", label: "courses.filterIntermediate" },
-  { id: "advanced", label: "courses.filterAdvanced" },
-  { id: "professional", label: "courses.filterProfessional" },
+const FILTER_KEYS: Array<"all" | CourseLevel> = [
+  "all",
+  "beginner",
+  "intermediate",
+  "advanced",
+  "kids",
+  "private",
 ];
 
 export function CoursesPage() {
-  const { t } = useTranslation();
-  const [level, setLevel] = React.useState<Level>("all");
+  const { t, lang } = useT();
+  const courses = useAdminDataStore((s) => s.courses);
+  const [filter, setFilter] = useState<"all" | CourseLevel>("all");
+  const [selected, setSelected] = useState<CourseItem | null>(null);
 
-  const filtered = programs.filter(
-    (p) => level === "all" || p.level === level
-  );
+  const visible = filter === "all" ? courses : courses.filter((c) => c.level === filter);
 
   return (
-    <section className="relative overflow-hidden">
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="px-6 md:px-12 pt-16 pb-24"
-      >
-        <div className="max-w-5xl mx-auto">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="relative flex h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
-            <span className="text-xs font-medium text-accent uppercase tracking-wider">
-              {t("common.courses")}
-            </span>
-          </div>
-          <SectionHeading
-            title={t("courses.title")}
-            titleClassName="text-4xl md:text-5xl"
-            className="mb-4"
-          />
-          <p className="text-lg text-text-muted leading-relaxed">
-            {t("courses.subtitle")}
-          </p>
-        </div>
-      </motion.div>
-
-      <SectionContainer padding="lg">
+    <div className="pt-28 pb-24 sm:pt-32">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="px-6 md:px-12 mb-12"
+          className="max-w-3xl space-y-4"
         >
-          <div className="max-w-4xl mx-auto">
-            <div className="flex flex-wrap justify-center gap-2">
-              {LEVELS.map((l) => (
-                <Button
-                  key={l.id}
-                  variant={level === l.id ? "default" : "outline"}
-                  onClick={() => setLevel(l.id)}
-                  className="text-sm whitespace-nowrap"
-                >
-                  {t(l.label)}
-                </Button>
-              ))}
-            </div>
-          </div>
+          <span className="text-xs font-semibold uppercase tracking-[0.24em] text-gold">
+            {t.courses.tag}
+          </span>
+          <h1 className="font-serif text-4xl font-bold text-text sm:text-6xl">
+            {t.courses.title}
+          </h1>
+          <p className="text-base text-text-muted sm:text-lg">
+            {t.courses.subtitle}
+          </p>
         </motion.div>
 
-        {filtered.length === 0 ? (
-          <EmptyState
-            title={t("courses.noCourses")}
-            icon={<BookOpen className="w-10 h-10 opacity-50" />}
-          />
+        {/* Filter Pills */}
+        <div className="mt-10 flex flex-wrap gap-2">
+          {FILTER_KEYS.map((key) => {
+            const active = filter === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setFilter(key)}
+                className={`rounded-full px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                  active
+                    ? "bg-gradient-to-r from-[#d4af37] to-[#c49620] text-[#0b101b] shadow-md"
+                    : "border border-border bg-surface text-text-muted hover:border-gold/50 hover:text-text"
+                }`}
+              >
+                {t.courses.filters[key]}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Courses Grid */}
+        {visible.length === 0 ? (
+          <div className="mt-14 rounded-3xl border border-border bg-surface p-12 text-center text-text-muted">
+            {t.courses.empty}
+          </div>
         ) : (
+          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {visible.map((course, idx) => (
+              <motion.div
+                key={course.id}
+                layout
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: idx * 0.05 }}
+                className="group relative flex flex-col rounded-3xl border border-border/80 bg-surface p-6 transition-all duration-300 hover:-translate-y-1 hover:border-gold/50 hover:shadow-2xl"
+              >
+                {course.popular && (
+                  <span className="absolute right-5 top-5 rounded-full border border-gold/40 bg-gold/15 px-3 py-1 text-[11px] font-semibold text-gold">
+                    {t.common.popular}
+                  </span>
+                )}
+                <span className="mb-4 inline-flex w-fit rounded-full bg-ice/10 px-3 py-1 text-xs font-semibold text-ice">
+                  {t.courses.filters[course.level]}
+                </span>
+                <h3 className="font-serif text-2xl font-bold text-text">
+                  {course.title[lang]}
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-text-muted flex-1">
+                  {course.description[lang]}
+                </p>
+
+                <div className="mt-5 space-y-2 border-y border-border/60 py-4 text-xs text-text-muted">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="h-3.5 w-3.5 text-gold" />
+                      {t.courses.duration}
+                    </span>
+                    <span className="font-medium text-text">{course.duration} • {course.lessonsCount} {t.common.lessons}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Calendar className="h-3.5 w-3.5 text-gold" />
+                      {t.courses.schedule}
+                    </span>
+                    <span className="font-medium text-text">{course.schedule}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5">
+                      <User className="h-3.5 w-3.5 text-gold" />
+                      {t.courses.coach}
+                    </span>
+                    <span className="font-medium text-text">{course.coachName}</span>
+                  </div>
+                </div>
+
+                <div className="mt-5 flex items-end justify-between gap-2">
+                  <div>
+                    <div className="font-mono text-xl font-bold text-text">
+                      {formatMoney(course.priceMonthly)}{" "}
+                      <span className="font-sans text-xs font-normal text-text-muted">
+                        {t.common.uzs}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-text-subtle">
+                      {course.spotsLeft} {t.common.spotsLeft}
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelected(course)}
+                      className="rounded-full border border-border px-3.5 py-2 text-xs font-semibold text-text hover:border-gold transition-colors cursor-pointer"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" />
+                    </button>
+                    <Link
+                      to={`/register?course=${course.id}`}
+                      className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#d4af37] to-[#c49620] px-4 py-2 text-xs font-semibold text-[#0b101b] hover:brightness-110 transition-all"
+                    >
+                      {t.common.enrollNow}
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Curriculum Modal */}
+      <AnimatePresence>
+        {selected && (
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="px-6 md:px-12"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSelected(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
           >
-            <div className="max-w-6xl mx-auto">
-              <div className="grid md:grid-cols-3 gap-6">
-                {filtered.map((p) => (
-                  <ProgramCard key={p.id} program={p} />
-                ))}
+            <motion.div
+              initial={{ scale: 0.94, opacity: 0, y: 12 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.94, opacity: 0, y: 12 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg rounded-3xl border border-border bg-surface p-7 shadow-2xl"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <span className="text-xs font-semibold uppercase tracking-widest text-ice">
+                    {t.courses.filters[selected.level]}
+                  </span>
+                  <h3 className="mt-1 font-serif text-2xl font-bold text-text">
+                    {selected.title[lang]}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelected(null)}
+                  className="rounded-full border border-border p-2 text-text-muted hover:text-text cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
-            </div>
+              <p className="mt-3 text-sm text-text-muted">{selected.description[lang]}</p>
+              <h4 className="mt-6 text-xs font-semibold uppercase tracking-widest text-gold">
+                {t.courses.curriculum}
+              </h4>
+              <ul className="mt-3 space-y-2.5">
+                {selected.topics[lang].map((topic) => (
+                  <li key={topic} className="flex items-center gap-2.5 text-sm text-text">
+                    <Check className="h-4 w-4 shrink-0 text-emerald-500" />
+                    <span>{topic}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-7 flex items-center justify-between border-t border-border pt-5">
+                <div className="font-mono text-lg font-bold text-text">
+                  {formatMoney(selected.priceMonthly)} {t.common.uzs}
+                </div>
+                <Link
+                  to={`/register?course=${selected.id}`}
+                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#d4af37] to-[#c49620] px-6 py-2.5 text-sm font-semibold text-[#0b101b]"
+                >
+                  {t.common.enrollNow}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </motion.div>
           </motion.div>
         )}
-      </SectionContainer>
-    </section>
-  );
-}
-
-function ProgramCard({ program }: { program: typeof programs[0] }) {
-  const { t } = useTranslation();
-  const levelLabels: Record<string, string> = {
-    beginner: t("courses.filterBeginner"),
-    intermediate: t("courses.filterIntermediate"),
-    advanced: t("courses.filterAdvanced"),
-    professional: t("courses.filterProfessional"),
-  };
-  return (
-    <Card className="p-6 hover:shadow-lg transition-shadow group">
-      <div className="flex items-center justify-between mb-4">
-        <Badge variant="level">{levelLabels[program.level]}</Badge>
-        <span className="text-xs font-medium text-accent">{program.price}</span>
-      </div>
-      <CardTitle className="mb-2">{program.title}</CardTitle>
-      <CardDescription className="mb-4">{program.shortDescription}</CardDescription>
-      <CardContent className="pt-4">
-        <div className="space-y-3 text-sm text-text-muted">
-          <div className="flex items-center gap-2">
-            <Clock className="w-3 h-3" />
-            <span>{t("courses.duration")}: {program.duration}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Users className="w-3 h-3" />
-            <span>{t("courses.age")}: {program.ageGroup}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <BookOpen className="w-3 h-3" />
-            <span>{t("courses.lessons")}: {program.lessons}</span>
-          </div>
-        </div>
-        <div className="mt-6">
-          <h4 className="text-xs font-semibold text-text mb-2 uppercase tracking-wider">
-            {t("courses.outcomes")}
-          </h4>
-          <ul className="space-y-1 text-sm text-text-muted">
-            {program.outcomes.map((o, i) => (
-              <li key={i} className="flex items-center gap-2 pl-2">
-                <Medal className="w-3 h-3 text-accent shrink-0" />
-                {o}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </CardContent>
-      <div className="mt-6 pt-6 border-t border-border">
-        <Button variant="outline" size="sm" asChild className="w-full">
-          <Link to={`/courses/${program.slug}`}>{t("courses.details")}</Link>
-        </Button>
-      </div>
-    </Card>
+      </AnimatePresence>
+    </div>
   );
 }

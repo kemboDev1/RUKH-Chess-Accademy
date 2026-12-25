@@ -164,6 +164,29 @@ export interface Translations {
     player2: string;
     playAgain: string;
     material: string;
+    resign: string;
+    confirmResign: string;
+    yes: string;
+    no: string;
+    offerDraw: string;
+    drawOffered: string;
+    acceptDraw: string;
+    declineDraw: string;
+    aiAcceptedDraw: string;
+    aiDeclinedDraw: string;
+    resigned: string;
+    whiteResigned: string;
+    blackResigned: string;
+    timeOut: string;
+    elo: string;
+    wins: string;
+    losses: string;
+    draws: string;
+    timeControl: string;
+    unlimited: string;
+    copyPgn: string;
+    copied: string;
+    drawAgreed: string;
   };
   register: {
     tag: string;
@@ -286,19 +309,19 @@ const uz: Translations = {
     uzs: "so'm",
   },
   hero: {
-    titleLine1: "Har bir yurishda",
-    titleHighlight: "Grossmeyster nafosati",
+    titleLine1: "Aqlni charxla.",
+    titleHighlight: "O'yinni boshqar.",
     subtitle:
-      "O'zbekistonning yetakchi xalqaro grossmeysterlari bilan strategiya, chuqur hisob-kitob va g'oliblik xarakterini shakllantiring.",
+      "Grossmeysterlar bilan jonli darslar, haftalik turnirlar va ELO reytingli interaktiv shaxmat arenasi — hammasi bitta platformada.",
     primaryCta: "Ro'yxatdan o'tish",
-    secondaryCta: "Shaxmat o'ynash",
+    secondaryCta: "Hoziroq o'ynash",
     statStudents: "Faol o'quvchilar",
     statCoaches: "FIDE murabbiylar",
     statWinRate: "Turnir g'alabalari",
     statTitles: "Xalqaro unvonlar",
-    cardLabel: "Jonli Arena",
-    cardTitle: "Hoziroq sinab ko'ring",
-    cardDesc: "AI yoki do'stingizga qarshi interaktiv taxtada o'ynang",
+    cardLabel: "Jonli Arena • ELO",
+    cardTitle: "RUKH AI ni sinab ko'ring",
+    cardDesc: "ELO reyting, soat, Resign va Draw bilan",
   },
   home: {
     pillarsTag: "Bizning ustunligimiz",
@@ -445,6 +468,29 @@ const uz: Translations = {
     player2: "2-o'yinchi (Qora)",
     playAgain: "Yana o'ynash",
     material: "Ustunlik",
+    resign: "Taslim bo'lish",
+    confirmResign: "Rostdan ham taslim bo'lasizmi?",
+    yes: "Ha",
+    no: "Yo'q",
+    offerDraw: "Durang",
+    drawOffered: "Durang taklif qilindi",
+    acceptDraw: "Qabul qilish",
+    declineDraw: "Rad etish",
+    aiAcceptedDraw: "AI durangni qabul qildi!",
+    aiDeclinedDraw: "AI durangni rad etdi — o'yin davom etadi.",
+    resigned: "TASLIM BO'LDI",
+    whiteResigned: "Oqlar taslim bo'ldi",
+    blackResigned: "Qoralar taslim bo'ldi",
+    timeOut: "VAQT TUGADI",
+    elo: "ELO Reyting",
+    wins: "G'alaba",
+    losses: "Mag'lubiyat",
+    draws: "Durang",
+    timeControl: "Vaqt",
+    unlimited: "Cheksiz",
+    copyPgn: "PGN nusxa",
+    copied: "Nusxa olindi!",
+    drawAgreed: "Kelishilgan durang",
   },
   register: {
     tag: "Ro'yxatdan o'tish",
@@ -567,19 +613,19 @@ const ru: Translations = {
     uzs: "сум",
   },
   hero: {
-    titleLine1: "В каждом ходе —",
-    titleHighlight: "мастерство гроссмейстера",
+    titleLine1: "Точи стратегию.",
+    titleHighlight: "Владей доской.",
     subtitle:
-      "Развивайте стратегию, глубокий расчёт и чемпионский характер под руководством международных гроссмейстеров.",
+      "Уроки с гроссмейстерами, еженедельные турниры и интерактивная арена с рейтингом ELO — всё в одном месте.",
     primaryCta: "Записаться",
-    secondaryCta: "Играть в шахматы",
+    secondaryCta: "Играть сейчас",
     statStudents: "Активных учеников",
     statCoaches: "Тренеров FIDE",
     statWinRate: "Побед в турнирах",
     statTitles: "Титулов FIDE",
-    cardLabel: "Живая арена",
-    cardTitle: "Попробуйте прямо сейчас",
-    cardDesc: "Сыграйте с AI или с другом на интерактивной доске",
+    cardLabel: "Живая арена • ELO",
+    cardTitle: "Сыграй против RUKH AI",
+    cardDesc: "ELO рейтинг, часы, Resign и Draw",
   },
   home: {
     pillarsTag: "Наши преимущества",
@@ -726,6 +772,29 @@ const ru: Translations = {
     player2: "Игрок 2 (Чёрные)",
     playAgain: "Сыграть снова",
     material: "Перевес",
+    resign: "Сдаться",
+    confirmResign: "Точно хотите сдаться?",
+    yes: "Да",
+    no: "Нет",
+    offerDraw: "Ничья",
+    drawOffered: "Предложена ничья",
+    acceptDraw: "Принять",
+    declineDraw: "Отклонить",
+    aiAcceptedDraw: "AI принял ничью!",
+    aiDeclinedDraw: "AI отклонил ничью — игра продолжается.",
+    resigned: "СДАЧА",
+    whiteResigned: "Белые сдались",
+    blackResigned: "Чёрные сдались",
+    timeOut: "ВРЕМЯ ВЫШЛО",
+    elo: "Рейтинг ELO",
+    wins: "Победы",
+    losses: "Поражения",
+    draws: "Ничьи",
+    timeControl: "Время",
+    unlimited: "Без лимита",
+    copyPgn: "Копировать PGN",
+    copied: "Скопировано!",
+    drawAgreed: "Ничья по соглашению",
   },
   register: {
     tag: "Регистрация",
@@ -848,19 +917,19 @@ const en: Translations = {
     uzs: "UZS",
   },
   hero: {
-    titleLine1: "Every move crafted with",
-    titleHighlight: "Grandmaster poise",
+    titleLine1: "Sharpen your mind.",
+    titleHighlight: "Command the board.",
     subtitle:
-      "Master strategy, deep calculation, and competitive composure under the guidance of international Grandmasters.",
+      "Live Grandmaster coaching, weekly rated tournaments, and an interactive ELO chess arena — all in one modern academy.",
     primaryCta: "Register now",
-    secondaryCta: "Play chess",
+    secondaryCta: "Play now",
     statStudents: "Active students",
     statCoaches: "FIDE coaches",
     statWinRate: "Tournament wins",
     statTitles: "FIDE titles",
-    cardLabel: "Live Arena",
-    cardTitle: "Challenge the board",
-    cardDesc: "Play vs AI or a friend on our interactive chessboard",
+    cardLabel: "Live Arena • ELO",
+    cardTitle: "Challenge RUKH AI",
+    cardDesc: "ELO ratings, clock, Resign & Draw",
   },
   home: {
     pillarsTag: "Why RUKH",
@@ -1007,6 +1076,29 @@ const en: Translations = {
     player2: "Player 2 (Black)",
     playAgain: "Play again",
     material: "Advantage",
+    resign: "Resign",
+    confirmResign: "Are you sure you want to resign?",
+    yes: "Yes",
+    no: "No",
+    offerDraw: "Draw",
+    drawOffered: "Draw offered",
+    acceptDraw: "Accept",
+    declineDraw: "Decline",
+    aiAcceptedDraw: "AI accepted the draw!",
+    aiDeclinedDraw: "AI declined the draw — play on.",
+    resigned: "RESIGNED",
+    whiteResigned: "White resigned",
+    blackResigned: "Black resigned",
+    timeOut: "TIME OUT",
+    elo: "ELO Rating",
+    wins: "Wins",
+    losses: "Losses",
+    draws: "Draws",
+    timeControl: "Clock",
+    unlimited: "No limit",
+    copyPgn: "Copy PGN",
+    copied: "Copied!",
+    drawAgreed: "Draw by agreement",
   },
   register: {
     tag: "Registration",

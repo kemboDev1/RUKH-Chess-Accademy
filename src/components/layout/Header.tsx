@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Crown,
   Globe,
   Menu,
   Moon,
@@ -11,6 +10,7 @@ import {
   Sun,
   X,
 } from "lucide-react";
+import { RukhLogo } from "@/components/brand/RukhLogo";
 import { useUIStore } from "@/store/ui";
 import { useT } from "@/lib/useT";
 import type { Lang } from "@/types";
@@ -61,18 +61,8 @@ export function Header() {
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-[72px] sm:px-6 lg:px-8">
         {/* Brand */}
-        <Link to="/" className="group flex items-center gap-2.5 shrink-0">
-          <div className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-gold/40 bg-gradient-to-br from-gold/25 via-gold/10 to-transparent text-gold shadow-inner transition-transform duration-300 group-hover:scale-105">
-            <Crown className="h-4.5 w-4.5" strokeWidth={1.8} />
-          </div>
-          <div className="leading-none">
-            <span className="block font-serif text-lg font-bold tracking-wider text-text">
-              {t.brand}
-            </span>
-            <span className="block text-[10px] font-medium uppercase tracking-[0.22em] text-text-muted">
-              {t.brandSub}
-            </span>
-          </div>
+        <Link to="/" className="group shrink-0 transition-transform duration-300 hover:scale-[1.02]">
+          <RukhLogo size="sm" subtitle={t.brandSub} />
         </Link>
 
         {/* Desktop Nav */}

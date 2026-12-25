@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, Crown, Lock, ShieldCheck, User } from "lucide-react";
+import { ArrowLeft, Lock, ShieldCheck, User } from "lucide-react";
+import { RukhLogo } from "@/components/brand/RukhLogo";
 import { useAuthStore } from "@/store/auth";
 import { useT } from "@/lib/useT";
 import { Snowfall } from "@/components/effects/Snowfall";
@@ -54,8 +55,8 @@ export function AdminLoginPage() {
 
         <div className="rounded-[2rem] border border-border/80 bg-surface/90 p-8 shadow-2xl backdrop-blur-xl chess-glow">
           <div className="mb-6 flex flex-col items-center text-center">
-            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-gold/40 bg-gold/15 text-gold">
-              <Crown className="h-7 w-7" />
+            <div className="mb-4">
+              <RukhLogo size="lg" showText={false} />
             </div>
             <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gold">
               {t.admin.loginTag}

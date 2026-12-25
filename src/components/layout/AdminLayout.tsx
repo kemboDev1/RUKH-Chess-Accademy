@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   BookOpen,
   ClipboardList,
-  Crown,
   ExternalLink,
   LayoutDashboard,
   LogOut,
@@ -18,6 +17,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { RukhLogo } from "@/components/brand/RukhLogo";
 import { useAuthStore } from "@/store/auth";
 import { useUIStore } from "@/store/ui";
 import { useAdminDataStore } from "@/store/adminData";
@@ -57,14 +57,8 @@ export function AdminLayout() {
   const SidebarContent = (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between border-b border-border/70 px-5 py-5">
-        <Link to="/admin/dashboard" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-gold/40 bg-gold/15 text-gold">
-            <Crown className="h-4.5 w-4.5" />
-          </div>
-          <div className="leading-none">
-            <span className="block font-serif text-lg font-bold text-text">RUKH</span>
-            <span className="block text-[10px] uppercase tracking-[0.2em] text-gold">Admin</span>
-          </div>
+        <Link to="/admin/dashboard">
+          <RukhLogo size="sm" subtitle="ADMIN PANEL" />
         </Link>
         <button
           type="button"

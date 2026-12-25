@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { Clock, Crown, Mail, MapPin, Phone, Snowflake } from "lucide-react";
+import { Clock, Mail, MapPin, Phone, Snowflake } from "lucide-react";
+import { RukhLogo } from "@/components/brand/RukhLogo";
 import { useT } from "@/lib/useT";
 import { useAdminDataStore } from "@/store/adminData";
 
@@ -12,18 +13,8 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-4">
-            <Link to="/" className="inline-flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-gold/40 bg-gold/15 text-gold">
-                <Crown className="h-5 w-5" />
-              </div>
-              <div className="leading-none">
-                <span className="block font-serif text-xl font-bold tracking-wider text-text">
-                  {t.brand}
-                </span>
-                <span className="block text-[10px] font-medium uppercase tracking-[0.22em] text-text-muted">
-                  {t.brandSub}
-                </span>
-              </div>
+            <Link to="/" className="inline-flex">
+              <RukhLogo size="md" subtitle={t.brandSub} />
             </Link>
             <p className="max-w-xs text-sm leading-relaxed text-text-muted">
               {t.footer.tagline}
